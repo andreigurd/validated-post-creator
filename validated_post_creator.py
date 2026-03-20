@@ -68,10 +68,8 @@ def display_posts(posts):
     print("\n" + tabulate(table_data, headers=headers, tablefmt="grid"))
 
 def edit_title(post_id, new_title):
-    """Edit post title"""    
-
-    # new_title = input(f'Enter new post title": ')    
-
+    """Edit post title"""   
+    
     url = f"{BASE_URL}/posts/{post_id}"
     data = {
         "title": new_title
@@ -87,9 +85,8 @@ def edit_title(post_id, new_title):
         return None
 
 def edit_body(post_id, new_body):
-    """Edit post body"""    
+    """Edit post body"""  
 
-    # new_body = input(f'Enter new post body text": ')    
 
     url = f"{BASE_URL}/posts/{post_id}"
     data = {
@@ -128,6 +125,34 @@ def view_comments(post_id):
     for comment in comments:
         print(f"- {comment['name']} ({comment['email']}): {comment['body']}")
 
+def validate_post(title, body):
+    """Validate post data before sending"""
+    errors = []
+
+    stripped_body = body.strip()
+    stripped_title = title.strip()
+
+    if stripped_title == "":
+        errors.append("Title cannot be empty.")
+    if len(stripped_title) < 5:
+        errors.append("Title must be at least 5 characters")
+    if len(stripped_title) > 100:
+        errors.append("Title must be less than 100 characters")
+
+    if stripped_body == "":
+        errors.append("Body text cannot be empty.")
+    if len(stripped_body) < 20:
+        errors.append("Body text must be at least 20 characters")
+    if len(stripped_body) > 1000:
+        errors.append("Body text must be less than 1000 characters")
+
+    if errors:
+        print("Validation errors:")
+        for error in errors:
+            print(f"  - {error}")
+        return False
+
+    return True
 
 def main():
     """Main program loop"""
@@ -152,43 +177,25 @@ def main():
             display_posts(posts)
 
         elif choice == "2":
-            while True:
-                title = input("Enter Post title (use 5 to 100 characters): ")
-                striped_title = title.strip()
-                # note .strip() removes spaces for true character counts
-                if striped_title == "":
-                    print('Entry cannot be blank. Please try again.')
-                elif 5 <= len(striped_title) <= 100:
-                    break                    
-                else:
-                    print(f'Entered title is {len(striped_title)} characters. Please try again.')
-                    continue
+            
+            title = input("Enter Post title (use 5 to 100 characters): ")  
+            body = input("Enter Post body text (use 20 to 1000 characters): ")
+            # note validate_post returns true if there are no errors                                
+            if validate_post(title, body):
+                create_post(title, body, user_id)            
                 
-            while True:
-                body = input("Enter Post body text (use 20 to 1000 characters): ")
-                striped_body = body.strip()
-                if striped_body == "":
-                    print('Entry cannot be blank. Please try again.')
-                elif 20 <= len(striped_body) <= 1000:
-                    break                    
-                else:
-                    print(f'Entered body text is {len(striped_body)} characters. Please try again.')
-                    continue                
-
-            create_post(title, body, user_id)
-
         elif choice == "3":
             post_id = input("Enter Post ID to delete: ")
             delete_post(int(post_id))
 
         elif choice == "4":
             post_id = input("Enter Post ID to edit: ")
-            new_title = input(f'Enter new post title": ')
+            new_title = input('Enter new post title: ')
             edit_title(int(post_id), new_title)
             
         elif choice == "5":
             post_id = input("Enter Post ID to edit: ")
-            new_body = input(f'Enter new post body text": ')
+            new_body = input('Enter new post body text: ')
             edit_body(int(post_id), new_body)
             
         elif choice == "6":
